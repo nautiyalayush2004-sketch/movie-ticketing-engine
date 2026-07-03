@@ -69,4 +69,71 @@ function addMovie(req, res) {
         }
     );
 }
-module.exports = { getMovies,getMovieById,addMovie };
+
+function updateMovie(req, res) {
+
+    const movieId = req.params.id;
+
+    const { title, genre, duration } = req.body;
+
+    const query =
+        "UPDATE movies SET title=?, genre=?, duration=? WHERE id=?";
+
+    db.query(
+        query,
+        [title, genre, duration, movieId],
+        (err, result) => {
+
+            if (err) {
+                console.log(err);
+                return res.status(500).json({
+                    message: "Database Error"
+                });
+            }
+
+            if (result.affectedRows === 0) {
+                return res.status(404).json({
+                    message: "Movie not found"
+                });
+            }
+
+            res.status(200).json({
+                message: "Movie Updated Successfully",
+                affectedRows: result.affectedRows
+            });
+        }
+    );
+}
+
+function deleteMovie(req,res)
+{
+    const movieId=req.params.id;
+
+    const query="DELETE FROM movies WHERE id=?";
+
+    db.query(
+        query,
+        [movieId],
+        (err,result)=>{
+            if(err)
+            {
+                console.log(err);
+                return res.status(500).json({
+                    message:"Database error"
+                });
+            }
+
+            if(result.affectedRows === 0){
+                return res.status(404).json({
+                    message:"Movie Not Found"
+                });
+            }
+            res.status(200).json({
+                message:"Movie Deleted Successfully",
+                affectedRows:result.affectedRows
+            });
+        }
+    );
+}
+
+module.exports = { getMovies,getMovieById,addMovie,updateMovie,deleteMovie };
